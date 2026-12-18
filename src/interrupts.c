@@ -4,7 +4,6 @@
 #include "allocator.h"
 #include "panic.h"
 #include "string.h"
-#include "utils.h"
 
 //============================================= INITIALIZATION =============================================
 
@@ -103,9 +102,13 @@ static bool has_err_code(u32 vector) {
   }
 }
 
-void(*timer_handler)()           = noop;
-void(*keyboard_handler)()        = noop;
-void(*syscall_42)(Context* ctx) = noop;
+static void timer_handler_std() {}
+static void keyboard_handler_std() {}
+static void syscall_42_std(Context* ctx) {}
+
+void(*timer_handler)()      = timer_handler_std;
+void(*keyboard_handler)()   = keyboard_handler_std;
+void(*syscall_42)(Context*) = syscall_42_std;
 
 void interrupt_handler(Context* ctx) {
   switch (ctx->vector) {

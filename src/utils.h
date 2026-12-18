@@ -3,7 +3,6 @@
 
 #include "def.h"
 
-void noop();
 void endless_loop();
 void sleep(unsigned s);
 void sleep_visual(unsigned s);

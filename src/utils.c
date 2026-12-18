@@ -3,8 +3,6 @@
 
 #define CYCLES_PER_S 250000000
 
-void noop() {}
-
 void loop(unsigned cycles);
 
 void sleep(unsigned s) {
