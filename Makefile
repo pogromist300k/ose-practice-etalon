@@ -4,11 +4,12 @@ LD      = ld
 OBJCOPY = objcopy
 QEMU    = qemu-system-i386
 
-# Selectors: общие для ASM и C
-CODE_SELECTOR = 0x08
-DATA_SELECTOR = 0x10
+#                         ID PL
+CODE_SELECTOR_KERNEL = 0b001000
+DATA_SELECTOR_KERNEL = 0b010000
+CODE_SELECTOR_USER   = 0b011011
+DATA_SELECTOR_USER   = 0b100011
 
-# Какой тест собираем: src/tests/test_$(TEST).c
 TEST = hello_world
 
 SRC = src
@@ -16,8 +17,11 @@ TMP = .tmp
 
 CFLAGS_COMMON = -I$(SRC) -std=c99 -m32 -ffreestanding -no-pie -fno-pie \
                 -mno-sse -fno-stack-protector \
-                -DCODE_SELECTOR=$(CODE_SELECTOR) -DDATA_SELECTOR=$(DATA_SELECTOR)
-NASMFLAGS     = -f elf -dCODE_SELECTOR=$(CODE_SELECTOR) -dDATA_SELECTOR=$(DATA_SELECTOR)
+                -DCODE_SELECTOR_KERNEL=$(CODE_SELECTOR_KERNEL) -DDATA_SELECTOR_KERNEL=$(DATA_SELECTOR_KERNEL) \
+				-DCODE_SELECTOR_USER=$(CODE_SELECTOR_USER)     -DDATA_SELECTOR_USER=$(DATA_SELECTOR_USER)
+NASMFLAGS     = -f elf \
+				-dCODE_SELECTOR_KERNEL=$(CODE_SELECTOR_KERNEL) -dDATA_SELECTOR_KERNEL=$(DATA_SELECTOR_KERNEL) \
+				-dCODE_SELECTOR_USER=$(CODE_SELECTOR_USER)     -dDATA_SELECTOR_USER=$(DATA_SELECTOR_USER)
 LDFLAGS       = -m elf_i386 -T link.ld
 
 ifeq ($(MAKECMDGOALS),debug)

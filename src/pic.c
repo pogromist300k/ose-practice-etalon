@@ -18,7 +18,7 @@
 #define DELAY_PORT       0x80
 #define DELAY_CYCLES     1337
 
-static byte devices_master = 0xDF;
+static byte devices_master = 0xFB;
 static byte devices_slave  = 0xFF;
 
 static void init_command(word cmd_port, word data_port, const byte* icws) {

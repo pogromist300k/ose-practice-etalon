@@ -2,8 +2,8 @@
 #include "mem.h"
 
 #define START      ((word*)0x000B8000)
-#define ADDR(x, y) (START + (y)*VGA_COLS + x)
-#define CHAR(c)    (vga_color << 8 | c)
+#define ADDR(x, y) (START + (y)*VGA_COLS + (x))
+#define CHAR(c)    (vga_color << 8 | (c))
 
 static word vga_color = 0x0F;
 

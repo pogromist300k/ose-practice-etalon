@@ -9,7 +9,7 @@
 void test() {
   printer_init_color(VGA_LIGHT_BLUE, VGA_WHITE);
   printf("================================================================================\n");
-  printf("                             TEST: Allocation Basic                             \n");
+  printf("                             TEST: Allocation Basic                             ");
   printf("================================================================================\n");
 
   byte* start = (byte*)malloc_undead(SIZE, ALIGNMENT);

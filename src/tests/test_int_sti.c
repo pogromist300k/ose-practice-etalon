@@ -3,12 +3,10 @@
 #include "utils.h"
 #include "cpu.h"
 
-void div_zero();
-
 void test() {
   printer_init_color(VGA_MAGENTA, VGA_WHITE);
   printf("================================================================================\n");
-  printf("                            TEST: Set Interrupt Flag                            \n");
+  printf("                            TEST: Set Interrupt Flag                            ");
   printf("================================================================================\n");
 
   interrupts_init(INTERRUPT_GATE);

@@ -11,7 +11,7 @@
 void test() {
   printer_init_color(VGA_LIGHT_BLUE, VGA_WHITE);
   printf("================================================================================\n");
-  printf("                         TEST: Allocation Out of Memory                         \n");
+  printf("                         TEST: Allocation Out of Memory                         ");
   printf("================================================================================\n");
   sleep_visual(5);
 

@@ -1,6 +1,7 @@
 #include "printer.h"
 #include "string.h"
 #include "mem.h"
+#include "utils.h"
 
 #define WIDTH_MAX 256
 

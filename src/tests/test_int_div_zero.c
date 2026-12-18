@@ -7,7 +7,7 @@ void div_zero();
 void test() {
   printer_init_color(VGA_MAGENTA, VGA_WHITE);
   printf("================================================================================\n");
-  printf("                             TEST: Division By Zero                             \n");
+  printf("                             TEST: Division By Zero                             ");
   printf("================================================================================\n");
 
   interrupts_init(INTERRUPT_GATE);

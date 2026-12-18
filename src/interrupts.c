@@ -4,6 +4,7 @@
 #include "allocator.h"
 #include "panic.h"
 #include "string.h"
+#include "utils.h"
 
 //============================================= INITIALIZATION =============================================
 
@@ -21,7 +22,7 @@ typedef struct {
   GateType type         :  3;
   u8       D            :  1;
   u8       fixed_44     :  1;
-  PL       DPL          :  2;
+  DPL      DPL          :  2;
   u8       P            :  1;
   u16      offset_48_63 : 16;
 } ID;
@@ -43,10 +44,10 @@ void interrupts_init(GateType type) {
   for (size_t i = 0; i < IDS_NUM; i++) {
     idt[i] = (ID){
       .offset_0_15  = (u16)((uintptr_t)pushers[i]),
-      .selector     = CODE_SELECTOR,
+      .selector     = CODE_SELECTOR_KERNEL,
       .type         = type,
       .D            = 1,
-      .DPL          = LEVEL,
+      .DPL          = KERNEL,
       .P            = 1,
       .offset_48_63 = (u16)(((uintptr_t)pushers[i] >> 16)),
     };
@@ -55,31 +56,12 @@ void interrupts_init(GateType type) {
     .limit = IDS_NUM * ID_SIZE - 1,
     .base  = (u32)(uintptr_t)idt
   });
+  idt[42].DPL = USER;
 }
 
 //================================================ HANDLING ================================================
 
 #define EFLAGS_STR_SIZE 68
-
-typedef struct {
-  u32 EDI;
-  u32 ESI;
-  u32 EBP;
-  u32 ESP;
-  u32 EBX;
-  u32 EDX;
-  u32 ECX;
-  u32 EAX;
-  u32 GS;
-  u32 FS;
-  u32 ES;
-  u32 DS;
-  u32 vector;
-  u32 err_code;
-  u32 EIP;
-  u32 CS;
-  u32 EFLAGS;
-} Context;
 
 static const char context_fmt[] = 
   " Unhandled interrupt #%u at %#06x:%#010x\n\n"
@@ -121,20 +103,16 @@ static bool has_err_code(u32 vector) {
   }
 }
 
-// void timer_handler() {
-//   ...
-// }
-
-// void keyboard_handler() {
-//   ...
-// }
-
-static void noop() {}
-void(*timer_handler)() = noop;
-void(*keyboard_handler)() = noop;
+void(*timer_handler)()           = noop;
+void(*keyboard_handler)()        = noop;
+void(*syscall_42)(Context* ctx) = noop;
 
 void interrupt_handler(Context* ctx) {
   switch (ctx->vector) {
+
+  case 42:
+    syscall_42(ctx);
+    return;
 
   case PIC_VECTORS + PIC_TIMER:
     timer_handler();

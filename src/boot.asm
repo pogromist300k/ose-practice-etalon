@@ -35,6 +35,8 @@ error:
 ;================ SWITCH TO PROTECTED MODE =================
 
 switch_pm:
+xor  AX, AX
+mov  DS, AX
 lgdt [GDT_descriptor]
 
 cld
@@ -43,17 +45,21 @@ mov EAX, CR0
 bts EAX, 0
 mov CR0, EAX
 
-jmp CODE_SELECTOR:next
+jmp CODE_SELECTOR_KERNEL:next
 next:
 
 [BITS 32]
 
-mov AX, DATA_SELECTOR
+;          ID PL
+mov AX, 0b101000  ; TSS selector
+ltr AX
+
+mov AX, DATA_SELECTOR_KERNEL
 mov DS, AX
 mov ES, AX
-mov SS, AX
 mov FS, AX
 mov GS, AX
+mov SS, AX
 
 [EXTERN kernel_entry]
 ; void kernel_entry()
@@ -61,16 +67,41 @@ call kernel_entry
 
 ;================ GLOBAL DESCRIPTORS TABLE =================
 
+%define TSS_BASE (0x7C00 + (TSS - $$))
+
 GDT_descriptor:
-  dw 23
+  dw GDT_end - GDT - 1
   dd GDT
 
 align 8
 
+;                   47                    32
+; ******** G******* P PL S E*[R/W]* ********
+
+[GLOBAL GDT]
 GDT:
   dq 0
-  dq 0x00CF9A000000FFFF
-  dq 0x00CF92000000FFFF
+  dq 0x00CF9A000000FFFF  ; code kernel G=1, P=1, DPL=00, S=1, E=1, R=1
+  dq 0x00CF92000000FFFF  ; data kernel G=1, P=1, DPL=00, S=1, E=0, W=1
+  dq 0x00CFFA000000FFFF  ; code user   G=1, P=1, DPL=11, S=1, E=1, R=1
+  dq 0x00CFF2000000FFFF  ; data user   G=1, P=1, DPL=11, S=1, E=0, W=1
+
+TSS_descriptor:
+  dw TSS_end - TSS - 1        ; limit
+  dw TSS_BASE & 0xFFFF        ; base 15:00
+  db (TSS_BASE >> 16) & 0xFF  ; base 23:16
+  db 0b10001001               ; P=1, DPL=00, S=0, Type=1001
+  db 0b00000000               ; G=0
+  db (TSS_BASE >> 24) & 0xFF  ; base 31:24
+GDT_end:
+
+TSS:
+  times (4) db 0
+  dd 0x7C00                ; ESP0
+  dw DATA_SELECTOR_KERNEL  ; SS0
+  times (92) db 0
+  dw 0xFFFF                ; "I/O Map Base Address"
+TSS_end:
 
 ;======================== UTILITIES ========================
 

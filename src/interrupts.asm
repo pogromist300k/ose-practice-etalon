@@ -280,7 +280,7 @@ context_collector:
   pusha
 
   cld
-  mov AX, DATA_SELECTOR
+  mov AX, DATA_SELECTOR_KERNEL
   mov DS, AX
   mov ES, AX
   mov FS, AX
